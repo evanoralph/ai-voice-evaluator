@@ -5,6 +5,7 @@
 # Examples:
 #   sudo -u ubuntu bash deploy/ec2-setup.sh all --domain example.com --repo-url https://github.com/you/voice-ai.git
 #   bash deploy/ec2-setup.sh up          # compose only (repo already at /opt/autoace)
+#   bash deploy/ec2-setup.sh redeploy    # git reset to origin/main + compose up
 #   bash deploy/ec2-setup.sh verify --domain example.com
 #
 set -euo pipefail
@@ -26,6 +27,7 @@ Phases:
   clone       Clone REPO_URL into APP_DIR (if empty)
   env         Create .env from .env.example (prod defaults)
   up          docker compose prod up -d --build
+  redeploy    git fetch + reset --hard origin/main, then up (keeps .env/data)
   caddy       Install Caddy, install Caddyfile for --domain
   verify      Health checks (loopback + optional HTTPS)
   all         bootstrap → clone → env → up → caddy → verify
@@ -225,10 +227,15 @@ phase_env() {
     log "env_created from=.env.example"
   fi
 
-  # Prod-safe defaults for trial demo sizing (see docs/deploy-ec2.md)
+  # Foundation stays off on small instances (torch not in image). Transcription + Ollama
+  # match local hybrid quality; docs/deploy-ec2.md sizing: enable Ollama on t3.large+.
   set_env_kv "ENABLE_FOUNDATION_MODELS" "0" .env
-  set_env_kv "ENABLE_OLLAMA" "0" .env
-  log "env_flags ENABLE_FOUNDATION_MODELS=0 ENABLE_OLLAMA=0"
+  set_env_kv "ENABLE_TRANSCRIPTION" "1" .env
+  # Keep ENABLE_OLLAMA as set in .env / .env.example unless operator already chose.
+  if ! grep -qE '^ENABLE_OLLAMA=' .env; then
+    set_env_kv "ENABLE_OLLAMA" "0" .env
+  fi
+  log "env_flags ENABLE_FOUNDATION_MODELS=$(grep -E '^ENABLE_FOUNDATION_MODELS=' .env | cut -d= -f2-) ENABLE_TRANSCRIPTION=$(grep -E '^ENABLE_TRANSCRIPTION=' .env | cut -d= -f2-) ENABLE_OLLAMA=$(grep -E '^ENABLE_OLLAMA=' .env | cut -d= -f2-)"
 
   if [[ -n "$DOMAIN" ]]; then
     set_env_kv "CORS_ORIGINS" "https://${DOMAIN}" .env
@@ -281,6 +288,31 @@ phase_up() {
   compose_cmd up -d --build
   compose_cmd ps
   log "compose_up_done"
+}
+
+phase_redeploy() {
+  log "redeploy_start"
+  ensure_in_app_dir
+  need_cmd git
+
+  if [[ ! -d .git ]]; then
+    die "not a git repo at $APP_DIR — clone first"
+  fi
+
+  local before after
+  before="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  log "redeploy_git_before sha=$before"
+
+  log "redeploy_git_fetch"
+  git fetch origin
+  log "redeploy_git_reset ref=origin/main"
+  git reset --hard origin/main
+
+  after="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  log "redeploy_git_after sha=$after"
+
+  phase_up
+  log "redeploy_done sha=$after"
 }
 
 phase_caddy() {
@@ -387,6 +419,7 @@ main() {
     clone) phase_clone ;;
     env) phase_env ;;
     up) phase_up ;;
+    redeploy) phase_redeploy ;;
     caddy) phase_caddy ;;
     verify) phase_verify ;;
     all) run_all ;;

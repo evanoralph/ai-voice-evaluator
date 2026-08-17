@@ -160,6 +160,31 @@ echo "deploy_ec2_verify_done"
 
 Login with `EVALUATOR_EMAIL` / `EVALUATOR_PASSWORD` from `.env`.
 
+## Auto-deploy (push to `main`)
+
+On every push to `main`, [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) SSHs into the instance, runs `deploy/ec2-setup.sh redeploy` (`git fetch` + `reset --hard origin/main` + Compose `up -d --build`), then verifies health. `.env`, `data/`, Caddy, and Ollama volumes are left alone.
+
+### One-time GitHub secrets
+
+In the repo: **Settings → Secrets and variables → Actions**:
+
+| Secret | Example |
+|---|---|
+| `EC2_HOST` | Elastic IP or `ec2-….compute.amazonaws.com` |
+| `EC2_USER` | `ubuntu` (or `ec2-user` on Amazon Linux) |
+| `EC2_SSH_KEY` | Full private key PEM for SSH (prefer a **dedicated deploy key**, not a key committed to the repo) |
+| `EC2_DOMAIN` | Optional public hostname for HTTPS verify after deploy |
+
+### One-time EC2 checks
+
+1. `/opt/autoace` is a git clone of this repo and can reach `origin` (`git fetch` works — deploy key or HTTPS token if the repo is private).
+2. Security group: GitHub Actions uses changing IPs. For this trial, allow **inbound TCP 22** with **key-only** auth (do not open `8000` / `11434`). Tighten later with a bastion or self-hosted runner if needed.
+3. Confirm manual redeploy once: `cd /opt/autoace && bash deploy/ec2-setup.sh redeploy`
+
+### After secrets are set
+
+Push (or merge) to `main`, then open **Actions → Deploy EC2**. On the host, `docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml ps` should show rebuilt containers. Logs are prefixed `deploy_gha_*` (workflow) and `deploy_ec2_*` (script).
+
 ## Ops / privacy
 
 - Uploads and SQLite live under `/opt/autoace/data` on EBS — survive reboot; snapshot EBS for backup.

@@ -33,3 +33,7 @@ models/
 
 frontend/.next/
 frontend/tsconfig.tsbuildinfo
+
+# SSH / TLS private keys — never commit
+*.pem
+deploy/*.pem

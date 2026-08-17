@@ -1,0 +1,51 @@
+# Auto-deploy: push to main → SSH → git reset + compose rebuild on EC2.
+# Required secrets: EC2_HOST, EC2_USER, EC2_SSH_KEY
+# Optional secret: EC2_DOMAIN (adds HTTPS checks in verify)
+name: Deploy EC2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ec2-main
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Log deploy start
+        run: echo "deploy_gha_start ref=${{ github.sha }}"
+
+      - name: Redeploy on EC2
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          EC2_DOMAIN: ${{ secrets.EC2_DOMAIN }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          # Compose --build can take a while on t3.medium
+          command_timeout: 40m
+          envs: EC2_DOMAIN
+          script: |
+            set -euo pipefail
+            echo "deploy_gha_ssh_ok"
+            cd /opt/autoace
+            echo "deploy_gha_redeploy_start"
+            bash deploy/ec2-setup.sh redeploy
+            echo "deploy_gha_redeploy_done"
+            echo "deploy_gha_verify_start"
+            if [ -n "${EC2_DOMAIN:-}" ]; then
+              bash deploy/ec2-setup.sh verify --domain "$EC2_DOMAIN"
+            else
+              bash deploy/ec2-setup.sh verify
+            fi
+            echo "deploy_gha_verify_done"
+
+      - name: Log deploy done
+        run: echo "deploy_gha_done ref=${{ github.sha }}"
