@@ -1,0 +1,13 @@
+# Reverse proxy for AutoAce on EC2.
+# Install Caddy on the host, then:
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   # Edit the site address below to your domain
+#   sudo systemctl reload caddy
+#
+# DNS A/AAAA must point at this instance (Elastic IP recommended).
+# Security group: allow inbound 80 and 443 (and 22 from your IP only).
+
+your.domain.example {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}

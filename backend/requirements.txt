@@ -1,0 +1,29 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pydantic==2.10.4
+pydantic-settings==2.7.1
+numpy==2.2.1
+scipy==1.15.1
+librosa==0.10.2.post1
+soundfile==0.13.0
+scikit-learn==1.6.1
+python-jose[cryptography]==3.3.0
+httpx==0.28.1
+pytest==8.3.4
+
+# Optional local foundation models (CPU). Install extra extras if ENABLE_FOUNDATION_MODELS=1.
+# torch and transformers are large; keep optional via extras.
+# torch
+# torchaudio
+# transformers
+
+# Optional local speech-to-text + text sentiment. Needed when ENABLE_TRANSCRIPTION=1.
+# Installed in the Docker image so hybrid can use call-flow/lexicon calibration.
+faster-whisper
+vaderSentiment
+
+# Optional local Ollama LLM text analysis uses stdlib + httpx (already required).
+# Docker Compose includes an `ollama` service + one-shot pull of OLLAMA_MODEL (llama3.2:1b).
+# Host-only: install Ollama separately and `ollama pull llama3.2:1b`.
+# Enable with ENABLE_OLLAMA=1 — off by default; failures fall back to lexicon/VADER.

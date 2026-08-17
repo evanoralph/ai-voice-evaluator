@@ -1,0 +1,25 @@
+# Production override for EC2 / VPS.
+# Usage (from repo root):
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+#
+# - Frontend only on loopback (Caddy/nginx proxies HTTPS → 127.0.0.1:3000)
+# - Backend and Ollama stay on the compose network (no public host ports)
+# - CORS_ORIGINS comes from .env (set to https://your.domain)
+
+services:
+  backend:
+    # Drop host publish of 8000 from base compose.
+    ports: !reset []
+    environment:
+      # Override localhost CORS from base compose; value from .env on the host.
+      CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS in .env to your public HTTPS origin}
+    restart: unless-stopped
+
+  frontend:
+    ports: !override
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+  ollama:
+    # Drop host publish of 11434 from base compose.
+    ports: !reset []

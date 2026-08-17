@@ -1,0 +1,182 @@
+{
+  "n": 3,
+  "n_calls": 3,
+  "groups": [
+    "call_demo_neutral",
+    "call_demo_frustrated",
+    "call_demo_silence"
+  ],
+  "accuracy": 0.6666666666666666,
+  "macro_f1": 0.16,
+  "macro_f1_observed_classes": 0.4,
+  "per_class": {
+    "neutral": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8,
+      "support": 2
+    },
+    "satisfied": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "frustrated": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 1
+    },
+    "upset": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "distressed": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "neutral",
+      "satisfied",
+      "frustrated",
+      "upset",
+      "distressed"
+    ],
+    "matrix": [
+      [
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "folds": [
+    {
+      "held_out_call": "call_demo_neutral",
+      "train_like_n": 2,
+      "held_out_n": 1,
+      "held_out_true": [
+        "neutral"
+      ],
+      "held_out_pred": [
+        "neutral"
+      ],
+      "held_out_accuracy": 1.0,
+      "rest_accuracy": 0.5
+    },
+    {
+      "held_out_call": "call_demo_frustrated",
+      "train_like_n": 2,
+      "held_out_n": 1,
+      "held_out_true": [
+        "frustrated"
+      ],
+      "held_out_pred": [
+        "neutral"
+      ],
+      "held_out_accuracy": 0.0,
+      "rest_accuracy": 1.0
+    },
+    {
+      "held_out_call": "call_demo_silence",
+      "train_like_n": 2,
+      "held_out_n": 1,
+      "held_out_true": [
+        "neutral"
+      ],
+      "held_out_pred": [
+        "neutral"
+      ],
+      "held_out_accuracy": 1.0,
+      "rest_accuracy": 0.5
+    }
+  ],
+  "leakage_notes": [
+    "No classifier is trained on these production labels.",
+    "Leave-one-call-out groups clips by call id so the same call is never split.",
+    "Duplicate filenames would share a group."
+  ],
+  "approach": "foundation",
+  "latency": [
+    {
+      "filename": "call_demo_neutral.wav",
+      "duration_s": 4.0,
+      "elapsed_s": 0.10014725010842085,
+      "rtf": 0.025036812527105212,
+      "approach": "foundation",
+      "snr_db": 28.0,
+      "audio_quality_signals": {
+        "clipping_ratio": 0.0,
+        "dropout_ratio": 0.0,
+        "bandwidth_hz": 59.07685626427703
+      }
+    },
+    {
+      "filename": "call_demo_frustrated.wav",
+      "duration_s": 5.0,
+      "elapsed_s": 0.08439020812511444,
+      "rtf": 0.016878041625022887,
+      "approach": "foundation",
+      "snr_db": 7.218347329101538,
+      "audio_quality_signals": {
+        "clipping_ratio": 0.0,
+        "dropout_ratio": 0.0,
+        "bandwidth_hz": 2574.7642890807188
+      }
+    },
+    {
+      "filename": "call_demo_silence.wav",
+      "duration_s": 5.5,
+      "elapsed_s": 0.10720529197715223,
+      "rtf": 0.019491871268573133,
+      "approach": "foundation",
+      "snr_db": 60.0,
+      "audio_quality_signals": {
+        "clipping_ratio": 0.0,
+        "dropout_ratio": 0.0,
+        "bandwidth_hz": 1485.626742339416
+      }
+    }
+  ],
+  "avg_elapsed_s": 0.0972475834035625,
+  "avg_rtf": 0.02046890847356708,
+  "audio_minutes": 0.24166666666666667,
+  "seconds_per_audio_minute": 1.2072113801821553
+}

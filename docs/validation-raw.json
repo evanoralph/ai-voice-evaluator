@@ -1,0 +1,207 @@
+{
+  "n": 3,
+  "n_calls": 3,
+  "groups": [
+    "call_001",
+    "call_002",
+    "call_003"
+  ],
+  "accuracy": 0.6666666666666666,
+  "macro_f1": 0.3333333333333333,
+  "macro_f1_observed_classes": 0.5555555555555555,
+  "per_class": {
+    "neutral": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "support": 1
+    },
+    "satisfied": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 1
+    },
+    "frustrated": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "upset": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1
+    },
+    "distressed": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "neutral",
+      "satisfied",
+      "frustrated",
+      "upset",
+      "distressed"
+    ],
+    "matrix": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "folds": [
+    {
+      "held_out_call": "call_001",
+      "train_like_n": 2,
+      "held_out_n": 1,
+      "held_out_true": [
+        "upset"
+      ],
+      "held_out_pred": [
+        "upset"
+      ],
+      "held_out_accuracy": 1.0,
+      "rest_accuracy": 0.5
+    },
+    {
+      "held_out_call": "call_002",
+      "train_like_n": 2,
+      "held_out_n": 1,
+      "held_out_true": [
+        "neutral"
+      ],
+      "held_out_pred": [
+        "neutral"
+      ],
+      "held_out_accuracy": 1.0,
+      "rest_accuracy": 0.5
+    },
+    {
+      "held_out_call": "call_003",
+      "train_like_n": 2,
+      "held_out_n": 1,
+      "held_out_true": [
+        "satisfied"
+      ],
+      "held_out_pred": [
+        "neutral"
+      ],
+      "held_out_accuracy": 0.0,
+      "rest_accuracy": 1.0
+    }
+  ],
+  "leakage_notes": [
+    "No classifier is trained on these production labels.",
+    "Leave-one-call-out groups clips by call id so the same call is never split.",
+    "Duplicate filenames would share a group."
+  ],
+  "approach": "hybrid",
+  "foundation_models_active": {
+    "ser": false,
+    "yamnet": false
+  },
+  "latency": [
+    {
+      "filename": "call_001.ogg",
+      "duration_s": 30.9396875,
+      "elapsed_s": 2.727253125049174,
+      "rtf": 0.08814740372051831,
+      "approach": "hybrid",
+      "snr_db": 36.86382896622572,
+      "audio_quality_signals": {
+        "clipping_ratio": 0.001912996050784288,
+        "dropout_ratio": 0.0,
+        "bandwidth_hz": 1382.369907027996
+      },
+      "ser_active": false,
+      "yamnet_active": false,
+      "transcription_active": true,
+      "transcript": "Come on. Hi, I'm Erica from Toyota of Braintree. How can I help? Yes, hi. Are you a real person? Hello. Hello. Hello. Hello. Hello. Hello. Hello. Hello. Yes, hello. I'm here. How can I help you with your vehicle?",
+      "text_tone_hint": "upset",
+      "text_call_flow_score": 0.75,
+      "text_escalation_score": 0.75
+    },
+    {
+      "filename": "call_002.ogg",
+      "duration_s": 34.960625,
+      "elapsed_s": 5.002192040905356,
+      "rtf": 0.14308073842802743,
+      "approach": "hybrid",
+      "snr_db": 30.809149135101627,
+      "audio_quality_signals": {
+        "clipping_ratio": 0.0,
+        "dropout_ratio": 0.0,
+        "bandwidth_hz": 1361.761147747966
+      },
+      "ser_active": false,
+      "yamnet_active": false,
+      "transcription_active": true,
+      "transcript": "Hi, I'm Erica from Toyota of Brain Tree. How can I help? Spanish, please. Ola, so Erika, the Toyota the Brain Tree. Come up with your darling. Hello, I'm",
+      "text_tone_hint": "neutral",
+      "text_call_flow_score": 0.0,
+      "text_escalation_score": 0.0
+    },
+    {
+      "filename": "call_003.ogg",
+      "duration_s": 171.92125,
+      "elapsed_s": 11.428688042098656,
+      "rtf": 0.0664762968050701,
+      "approach": "hybrid",
+      "snr_db": 27.526634942235006,
+      "audio_quality_signals": {
+        "clipping_ratio": 0.0009608323578382545,
+        "dropout_ratio": 0.0011171104077452988,
+        "bandwidth_hz": 1282.412523457444
+      },
+      "ser_active": false,
+      "yamnet_active": false,
+      "transcription_active": true,
+      "transcript": "Hi, I'm Erica from Lexington, Toyota. How can I help? Erica, I want an appointment for my car, please. I can help with that. What type of service do you need? I need to have an ordinary checkup once every, what, four months or six months checkup. And I want to leave it at the Toyota tomorrow, a Saturday, the fourth of July. I know you will not be open. I just want to leave it, and I'll leave it with the paperwork. And I will pick it up on Monday. I will pick it up on Monday, the 12th of the 13th of July. Just so you're aware, the dealership is closed on July 3rd and 4th for Independence Day. So dropping off your car or picking it up then won't be possible. Also, when you say an ordinary checkup, is there anything else you would like us to look at? No, I just want the information on the face change. It doesn't give me the information I need, which when I want it. And they can do that easily. I would write it out with the instructions. Okay, so just to confirm you need an ordinary checkup and something changed on an information display. Is there anything else you want to help? That's right. For it, on the 14th of July, that is, I'm going to be out of the country for eight days. And so there's no point in trying to reach me. Unfortunately, you won't be able to drop off your car or pick it up between July 3rd and 4th, even with written instructions as we won't be open. I would recommend scheduling it. Yeah? Could I drop it off on Sunday? The dealership is closed on Sundays, so dropping it off then won't be possible. And you won't be able to pick it up or drop it off on July 3rd or 4th either. You'll need to pick a different day. Did you want to transfer to an environment? Okay, yes, I do. Yep. One moment, transferring you to an advisor now. Thank you.",
+      "text_tone_hint": "neutral",
+      "text_call_flow_score": 0.0,
+      "text_escalation_score": 0.0
+    }
+  ],
+  "avg_elapsed_s": 6.386044402684395,
+  "avg_rtf": 0.09923481298453862,
+  "audio_minutes": 3.963692708333333,
+  "seconds_per_audio_minute": 4.83340526569449
+}

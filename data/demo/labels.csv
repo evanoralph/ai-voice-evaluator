@@ -1,0 +1,4 @@
+name,result_json
+call_demo_neutral.wav,"{""emotional_tone"":""neutral"",""emotional_intensity"":""low"",""background_noise_present"":false,""background_noise_type"":"""",""background_noise_severity"":""none"",""audio_quality"":""clear"",""speaker_overlap_present"":false,""long_silence_present"":false,""confidence"":0.9}"
+call_demo_frustrated.wav,"{""emotional_tone"":""frustrated"",""emotional_intensity"":""medium"",""background_noise_present"":true,""background_noise_type"":""office chatter"",""background_noise_severity"":""low"",""audio_quality"":""clear"",""speaker_overlap_present"":false,""long_silence_present"":false,""confidence"":0.8}"
+call_demo_silence.wav,"{""emotional_tone"":""neutral"",""emotional_intensity"":""low"",""background_noise_present"":false,""background_noise_type"":"""",""background_noise_severity"":""none"",""audio_quality"":""clear"",""speaker_overlap_present"":false,""long_silence_present"":true,""confidence"":0.85}"
