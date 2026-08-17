@@ -31,7 +31,9 @@ Rules:
 - Judge the CALLER, not the agent/IVR script.
 - call_flow_score high when stuck (repeated hello, are you there, bot loop).
 - Polite agent phrases alone are NOT satisfied.
-- Prefer neutral over distressed when unsure.
+- Language preference only (e.g. "Spanish, please" / switching language) is NEUTRAL unless
+  the caller also uses clear anger/complaint words.
+- Prefer neutral over frustrated/upset/distressed when unsure.
 - Use acoustic_summary when transcript is missing/weak. Scores 0..1. No markdown."""
 
 

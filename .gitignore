@@ -17,6 +17,9 @@ dist/
 data/labeled/
 data/uploads/
 data/work/
+# Runtime SQLite batch index (created by BatchStore on startup)
+data/batches.db
+data/batches.db-*
 *.wav
 *.mp3
 *.m4a

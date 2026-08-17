@@ -208,3 +208,73 @@ def test_merge_prefers_lexicon_calm_satisfied_over_llm_escalation():
     assert merged.escalation_score < 0.35
     assert merged.satisfaction_score >= 0.4
     assert "checkup" in merged.understand.lower() or "appointment" in merged.understand.lower()
+
+
+def test_merge_prefers_lexicon_calm_neutral_over_llm_frustrated():
+    """Language-switch / ordinary dialogs: tiny LLMs invent frustrated — keep neutral."""
+    from autoace.classifiers.text import TextSignal, merge_text_signals
+
+    transcript = (
+        "Hi, I'm Erica from Toyota of Brain Tree. How can I help? Spanish, please. "
+        "Ola, so I am going to the brain tree."
+    )
+    lexicon = predict_text_signal(transcript)
+    assert lexicon.tone_hint == EmotionalTone.NEUTRAL
+    assert lexicon.escalation_score < 0.35
+    assert lexicon.call_flow_score < 0.35
+
+    llm = TextSignal(
+        transcript=transcript,
+        sentiment_compound=None,
+        escalation_score=0.4,
+        satisfaction_score=0.0,
+        tone_hint=EmotionalTone.FRUSTRATED,
+        call_flow_score=0.0,
+        understand="Caller requesting Spanish language assistance.",
+    )
+    merged = merge_text_signals(lexicon, llm)
+    assert merged is not None
+    assert merged.tone_hint == EmotionalTone.NEUTRAL
+    assert merged.escalation_score < 0.35
+    assert merged.call_flow_score < 0.35
+
+
+def test_hybrid_calm_text_does_not_midpoint_to_upset():
+    """distressed + mild frustrated must not land on upset (call_002 failure mode)."""
+    from autoace.classifiers.text import TextSignal
+
+    base = Prediction(
+        emotional_tone=EmotionalTone.DISTRESSED,
+        emotional_intensity=EmotionalIntensity.HIGH,
+        background_noise_present=True,
+        background_noise_type="TV",
+        background_noise_severity="medium",
+        audio_quality=AudioQuality.CLEAR,
+        speaker_overlap_present=False,
+        long_silence_present=False,
+        confidence=0.84,
+    )
+    text = TextSignal(
+        transcript="Spanish, please.",
+        sentiment_compound=0.0,
+        escalation_score=0.4,
+        satisfaction_score=0.0,
+        tone_hint=EmotionalTone.FRUSTRATED,
+        call_flow_score=0.0,
+        understand="Caller requesting Spanish.",
+    )
+    out = _apply_text_signal(base, text)
+    assert out.emotional_tone == EmotionalTone.FRUSTRATED
+
+    calm = TextSignal(
+        transcript="Spanish, please.",
+        sentiment_compound=0.0,
+        escalation_score=0.0,
+        satisfaction_score=0.0,
+        tone_hint=EmotionalTone.NEUTRAL,
+        call_flow_score=0.0,
+        understand="Caller requesting Spanish.",
+    )
+    out2 = _apply_text_signal(base, calm)
+    assert out2.emotional_tone == EmotionalTone.NEUTRAL
+    assert out2.emotional_intensity == EmotionalIntensity.MEDIUM

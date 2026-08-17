@@ -155,15 +155,20 @@ def _apply_text_signal(pred: Prediction, text: TextSignal) -> Prediction:
             chosen.value,
         )
     elif (
-        pred.emotional_tone == EmotionalTone.DISTRESSED
-        and text.escalation_score == 0.0
-        and text.tone_hint in (EmotionalTone.NEUTRAL, EmotionalTone.SATISFIED)
+        pred.emotional_tone in (EmotionalTone.DISTRESSED, EmotionalTone.UPSET)
+        and text.escalation_score < 0.55
+        and text.call_flow_score < 0.35
+        and itext < it
     ):
+        # Acoustic over-fires distressed; calm/mild text must not midpoint to "upset"
+        # (e.g. distressed + frustrated → upset). Trust the calmer text hint.
         chosen = text.tone_hint
         logger.info(
-            "hybrid_text_calm_override pre_text=%s text=%s chosen=%s",
+            "hybrid_text_calm_override pre_text=%s text=%s esc=%.3f call_flow=%.3f chosen=%s",
             pred.emotional_tone.value,
             text.tone_hint.value,
+            text.escalation_score,
+            text.call_flow_score,
             chosen.value,
         )
     elif abs(it - itext) <= 1:

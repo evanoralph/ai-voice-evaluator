@@ -410,6 +410,14 @@ def merge_text_signals(lexicon: TextSignal | None, llm: TextSignal | None) -> Te
         and lexicon.escalation_score < 0.35
         and lexicon.call_flow_score < 0.35
     )
+    # Calm neutral lexicon (language-switch / ordinary dialog): tiny LLMs invent
+    # frustrated/upset; without strong LLM call-flow evidence, keep lexicon calm.
+    lexicon_calm_neutral = (
+        lexicon.tone_hint == EmotionalTone.NEUTRAL
+        and lexicon.escalation_score < 0.35
+        and lexicon.call_flow_score < 0.35
+    )
+    llm_strong_breakdown = llm.call_flow_score >= 0.55 or llm.escalation_score >= 0.65
 
     if lexicon.call_flow_score >= 0.55:
         call_flow = max(lexicon.call_flow_score, llm.call_flow_score)
@@ -425,6 +433,17 @@ def merge_text_signals(lexicon: TextSignal | None, llm: TextSignal | None) -> Te
         logger.info(
             "merge_text prefer_lexicon_calm_satisfied sat=%.3f llm_esc=%.3f understand=%r",
             satisfaction,
+            llm.escalation_score,
+            (understand or "")[:80],
+        )
+    elif lexicon_calm_neutral and not llm_strong_breakdown:
+        call_flow = lexicon.call_flow_score
+        escalation = lexicon.escalation_score
+        satisfaction = max(lexicon.satisfaction_score, llm.satisfaction_score)
+        tone = EmotionalTone.NEUTRAL
+        logger.info(
+            "merge_text prefer_lexicon_calm_neutral llm_tone=%s llm_esc=%.3f understand=%r",
+            llm.tone_hint.value if llm.tone_hint else None,
             llm.escalation_score,
             (understand or "")[:80],
         )
